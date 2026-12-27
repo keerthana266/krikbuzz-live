@@ -1,0 +1,9 @@
+node_modules/
+client/dist/
+server/data/
+.env
+*.db
+*.db-wal
+*.db-shm
+npm-debug.log*
+.DS_Store

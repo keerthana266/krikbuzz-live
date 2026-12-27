@@ -1,0 +1,51 @@
+# Optional G1 deployment: 2 Krikbuzz Live WS/API instances synchronized via Redis pub/sub
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  api-1:
+    build: .
+    environment:
+      PORT: 4000
+      INSTANCE_ID: api-1
+      REDIS_URL: redis://redis:6379
+      SIM_ENABLED: "true"
+      SIM_INTERVAL_MS: "2500"
+      DB_PATH: /data/krikbuzz.db
+      JWT_SECRET: ${JWT_SECRET:-krikbuzz-compose-secret}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    ports:
+      - "4001:4000"
+    volumes:
+      - krikbuzz_data:/data
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  api-2:
+    build: .
+    environment:
+      PORT: 4000
+      INSTANCE_ID: api-2
+      REDIS_URL: redis://redis:6379
+      SIM_ENABLED: "false"
+      DB_PATH: /data/krikbuzz.db
+      JWT_SECRET: ${JWT_SECRET:-krikbuzz-compose-secret}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    ports:
+      - "4002:4000"
+    volumes:
+      - krikbuzz_data:/data
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+volumes:
+  krikbuzz_data:
